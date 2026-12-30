@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vocal Glissando · JMSH Multimedia Studio</title>
+<style>
+:root{--wine:#762c3b;--wine2:#9b4051;--ink:#252529;--muted:#777;--line:#dedadd;--bg:#f4f3f2}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px "Segoe UI",Arial,sans-serif}
+.wrap{width:min(1860px,calc(100vw - 40px));min-height:calc(100vh - 24px);margin:12px auto;padding:0;display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:10px 14px;align-content:start}
+.head{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:3px solid var(--wine);padding:0 2px 9px}
+.wrap>section:nth-of-type(1){grid-column:1/-1}
+.wrap>section:nth-of-type(2){grid-column:span 4}
+.wrap>section:nth-of-type(3){grid-column:span 4}
+.wrap>section:nth-of-type(4){grid-column:span 4}
+.wrap>section:nth-of-type(5){grid-column:span 4}
+.wrap>section:nth-of-type(6){grid-column:span 8}
+.foot{grid-column:1/-1;margin:2px 0 0}
+
+h1{font-size:25px;letter-spacing:1.5px;margin:0;color:var(--wine)}.sub{color:var(--muted);margin-top:5px}
+button,select{font:inherit}button{border:1px solid var(--wine);background:var(--wine);color:white;padding:9px 14px;border-radius:5px;cursor:pointer}button.secondary{background:white;color:var(--wine)}button:active{transform:translateY(1px)}
+.panel{background:white;border:1px solid var(--line);border-radius:8px;padding:11px;margin:0;box-shadow:0 2px 8px #00000008}
+h2{font-size:14px;text-transform:uppercase;letter-spacing:1px;color:var(--wine);margin:0 0 13px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(120px,1fr));gap:9px 14px}.control{min-width:0}.control label{display:flex;justify-content:space-between;gap:8px;font-size:12px;font-weight:600;margin-bottom:6px}.control output{color:var(--wine);font-variant-numeric:tabular-nums}input[type=range]{width:100%;accent-color:var(--wine)}select{width:100%;padding:7px;border:1px solid var(--line);border-radius:4px;background:white}
+.voices{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}.voice{padding:10px 6px;background:#faf9f9;border:1px solid var(--line);border-radius:5px;text-align:center;color:var(--ink)}.voice.active{background:#f3e8eb;border-color:var(--wine);color:var(--wine);font-weight:700}
+.keyboard{display:flex;gap:3px;overflow-x:auto;padding:8px 2px 3px}.key{flex:1;min-width:28px;height:78px;border:1px solid #999;background:white;color:#444;border-radius:0 0 4px 4px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:7px}.key.black{background:#333;color:white;height:62px;min-width:27px;margin:0 -16px;z-index:2;flex:0 0 27px}.key.down{background:#ead6dc}
+.status{color:var(--muted);font-size:12px;margin-top:10px}.foot{font-size:11px;color:#888;text-align:center;margin:15px}
+@media(max-width:1100px){
+.wrap{width:calc(100vw - 24px);display:block;margin:12px}
+.wrap>section,.wrap>section:nth-of-type(n){margin-top:10px}
+.panel{padding:12px}
+.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}
+}
+@media(max-width:760px){.grid{grid-template-columns:repeat(2,minmax(120px,1fr))}.voices{grid-template-columns:repeat(3,1fr)}h1{font-size:19px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="head"><div><h1>VOCAL GLISSANDO</h1><div class="sub">Sintetizador vocal · JMSH Multimedia Studio</div></div><div style="display:flex;gap:8px;align-items:center"><button id="audioBtn">Activar sonido</button><button id="panicBtn" class="secondary" style="border-color:#a32626;color:#a32626;font-weight:700">■ PARAR SONIDO</button></div></header>
+<section class="panel"><h2>Selección de timbre</h2><div class="voices" id="voices"></div></section>
+<section class="panel"><h2>Vocales y forma de onda</h2><div class="grid">
+<div class="control"><label>Vocal inicial</label><select id="vowel"></select></div>
+<div class="control"><label>Vocal final</label><select id="vowelTo"></select></div>
+<div class="control"><label>Transición vocal <output id="morphVal"></output></label><input id="morph" type="range" min="0" max="1" step=".01" value="0"></div>
+<div class="control"><label>Forma de onda</label><select id="wave"><option value="0">Original</option><option value="1">Sierra</option><option value="2">Cuadrada</option></select></div>
+<div class="control"><label>Escala de formantes <output id="formantVal"></output></label><input id="formant" type="range" min=".35" max="2" step=".01" value="1"></div>
+<div class="control"><label>Octava <output id="octaveVal"></output></label><input id="octave" type="range" min="-2" max="2" step="1" value="0"></div>
+<div class="control"><label>Volumen <output id="volumeVal"></output></label><input id="volume" type="range" min="0" max="1" step=".01" value=".65"></div>
+<div class="control"><label>Capas <output id="layersVal"></output></label><input id="layers" type="range" min="1" max="4" step="1" value="1"></div>
+</div></section>
+<section class="panel"><h2>Envolvente ADSR</h2><div class="grid">
+<div class="control"><label>Ataque <output id="attackVal"></output></label><input id="attack" type="range" min=".001" max="3" step=".01" value=".08"></div>
+<div class="control"><label>Decaimiento <output id="decayVal"></output></label><input id="decay" type="range" min=".001" max="3" step=".01" value=".20"></div>
+<div class="control"><label>Sostenido <output id="sustainVal"></output></label><input id="sustain" type="range" min="0" max="1" step=".01" value=".82"></div>
+<div class="control"><label>Relajación <output id="releaseVal"></output></label><input id="release" type="range" min=".005" max="5" step=".01" value=".45"></div>
+</div></section>
+<section class="panel"><h2>Modulación y carácter</h2><div class="grid">
+<div class="control"><label>Vibrato <output id="vibratoVal"></output></label><input id="vibrato" type="range" min="0" max=".6" step=".01" value=".20"></div>
+<div class="control"><label>Velocidad vibrato <output id="vibrateVal"></output></label><input id="vibrate" type="range" min="0" max="1" step=".01" value=".5"></div>
+<div class="control"><label>Jitter <output id="jitterVal"></output></label><input id="jitter" type="range" min="0" max=".12" step=".001" value=".03"></div>
+<div class="control"><label>Respiración <output id="breathVal"></output></label><input id="breath" type="range" min="0" max="1" step=".01" value=".06"></div>
+<div class="control"><label>Shimmer <output id="shimmerVal"></output></label><input id="shimmer" type="range" min="0" max="1" step=".01" value=".02"></div>
+<div class="control"><label>Desafinación <output id="detuneVal"></output></label><input id="detune" type="range" min="0" max="30" step=".1" value="5"></div>
+<div class="control"><label>Panorama estéreo <output id="stereoVal"></output></label><input id="stereo" type="range" min="0" max="1" step=".01" value=".08"></div>
+<div class="control"><label>Reverberación <output id="reverbVal"></output></label><input id="reverb" type="range" min="0" max="1" step=".01" value=".25"></div>
+<div class="control"><label>Glissando inicial <output id="glideVal"></output></label><input id="glide" type="range" min="-24" max="24" step=".5" value="0"></div>
+<div class="control"><label>Tiempo glissando <output id="glideTimeVal"></output></label><input id="glideTime" type="range" min=".05" max="5" step=".05" value="1.8"></div>
+</div></section>
+<section class="panel"><h2>Captura de muestra · 10 segundos</h2>
+<div style="display:flex;flex-wrap:wrap;gap:9px;align-items:center">
+<button id="recordStart">Iniciar búfer</button>
+<button id="recordStop" class="secondary" disabled>Detener y preparar WAV</button>
+<button id="downloadWav" class="secondary" disabled>Descargar WAV</button>
+<span id="recordStatus" class="status">Pulsa Iniciar búfer y toca el instrumento. Se guardarán hasta 10 segundos.</span>
+</div></section>
+<section class="panel"><h2>Teclado musical</h2><div class="keyboard" id="keyboard"></div><div class="status">Toca las teclas con el ratón o con el teclado del ordenador (A W S E D F T G Y H U J K). También admite un teclado MIDI conectado.</div></section>
+<div class="foot">Vocal Glissando · Versión HTML5 inicial · JMSH Multimedia Studio</div>
+</div>
+<script>
+const timbres=[
+["Femenina etérea",[1,.32,.18,.10,.06,.035,.02]],
+["Femenina brillante",[1,.55,.35,.22,.14,.09,.05]],
+["Femenina oscura",[1,.20,.28,.10,.08,.035,.02]],
+["Coro suave",[1,.42,.25,.18,.12,.08,.04]],
+["Voz sintética",[1,.75,.50,.32,.20,.12,.08]],
+["Voz grave",[1,.25,.16,.12,.08,.05,.025]]
+], vowels=["A","E","I","O","U"], formants=[[800,1200,2800],[450,1900,2700],[300,2400,3200],[500,900,2600],[350,800,2300]];
+const $=id=>document.getElementById(id);
+let selected=0,ctx=null,master=null,voices=new Map(),midiReady=false;
+const params={volume:.65,attack:.08,decay:.20,sustain:.82,release:.45,vibrato:.20,vibrate:.5,jitter:.03,breath:.06,shimmer:.02,formant:1,morph:0,layers:1,detune:5,stereo:.08,reverb:.25,octave:0,glide:0,glideTime:1.8,wave:0,vowel:0,vowelTo:0};
+timbres.forEach(([name],i)=>{let b=document.createElement("button");b.className="voice"+(i===0?" active":"");b.textContent=name;b.onclick=()=>{selected=i;document.querySelectorAll(".voice").forEach((x,j)=>x.classList.toggle("active",j===i));};$("voices").append(b)});
+for(const id of ["vowel","vowelTo"]) vowels.forEach((v,i)=>{let o=document.createElement("option");o.value=i;o.textContent=v;$(id).append(o)});
+const ranges=["volume","attack","decay","sustain","release","vibrato","vibrate","jitter","breath","shimmer","formant","morph","layers","detune","stereo","reverb","octave","glide","glideTime"];
+ranges.forEach(id=>{$(id).addEventListener("input",()=>{params[id]=+$(id).value;let out=$(id+"Val");if(out)out.textContent=(id==="glide"?(params[id]>0?"+":""):"")+Number(params[id]).toFixed(id==="layers"||id==="octave"?0:2);});$(id).dispatchEvent(new Event("input"))});
+["vowel","vowelTo","wave"].forEach(id=>$(id).onchange=()=>params[id]=+$(id).value);
+let isRecording=false,leftChunks=[],rightChunks=[],recordedFrames=0,lastWav=null;
+function finishRecording(){if(!isRecording)return;isRecording=false;$("recordStart").disabled=false;$("recordStop").disabled=true;$("downloadWav").disabled=recordedFrames===0;$("recordStatus").textContent="Muestra preparada: "+(recordedFrames/ctx.sampleRate).toFixed(2)+" s. Ya puedes descargar el WAV.";}
+function beginRecording(){audio();leftChunks=[];rightChunks=[];recordedFrames=0;lastWav=null;isRecording=true;$("recordStart").disabled=true;$("recordStop").disabled=false;$("downloadWav").disabled=true;$("recordStatus").textContent="Grabando… máximo 10 segundos."; }
+function makeWav(){if(!recordedFrames)return;let left=new Float32Array(recordedFrames),right=new Float32Array(recordedFrames),pos=0;for(let c of leftChunks){left.set(c,pos);pos+=c.length;}pos=0;for(let c of rightChunks){right.set(c,pos);pos+=c.length;}let channels=2,sr=ctx.sampleRate,dataBytes=recordedFrames*channels*2,buffer=new ArrayBuffer(44+dataBytes),v=new DataView(buffer);function str(o,t){for(let i=0;i<t.length;i++)v.setUint8(o+i,t.charCodeAt(i));}str(0,"RIFF");v.setUint32(4,36+dataBytes,true);str(8,"WAVE");str(12,"fmt ");v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,channels,true);v.setUint32(24,sr,true);v.setUint32(28,sr*channels*2,true);v.setUint16(32,channels*2,true);v.setUint16(34,16,true);str(36,"data");v.setUint32(40,dataBytes,true);let offset=44;for(let i=0;i<recordedFrames;i++){for(let a of [left[i],right[i]]){let x=Math.max(-1,Math.min(1,a));v.setInt16(offset,x<0?x*32768:x*32767,true);offset+=2;}}lastWav=new Blob([buffer],{type:"audio/wav"});let url=URL.createObjectURL(lastWav),a=document.createElement("a");a.href=url;a.download="Vocal_Glissando_muestra.wav";a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);}
+$("recordStart").onclick=beginRecording;$("recordStop").onclick=finishRecording;$("downloadWav").onclick=makeWav;
+function audio(){if(!ctx){ctx=new (window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.8;let con=ctx.createConvolver();let len=ctx.sampleRate*1.6,buf=ctx.createBuffer(2,len,ctx.sampleRate);for(let c=0;c<2;c++){let d=buf.getChannelData(c);for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/len,2.4)}con.buffer=buf;let wet=ctx.createGain();wet.gain.value=params.reverb*.55;
+let recordBus=ctx.createGain();recordBus.gain.value=1;master.connect(ctx.destination);master.connect(con);con.connect(wet);wet.connect(ctx.destination);
+master.connect(recordBus);wet.connect(recordBus);
+let tap=ctx.createScriptProcessor(4096,2,2);tap.onaudioprocess=e=>{let l=e.inputBuffer.getChannelData(0),r=e.inputBuffer.getChannelData(1),ol=e.outputBuffer.getChannelData(0),or=e.outputBuffer.getChannelData(1);ol.fill(0);or.fill(0);if(isRecording){let remaining=Math.max(0,Math.ceil(ctx.sampleRate*10-recordedFrames));let take=Math.min(l.length,remaining);if(take>0){leftChunks.push(new Float32Array(l.subarray(0,take)));rightChunks.push(new Float32Array(r.subarray(0,take)));recordedFrames+=take;}if(recordedFrames>=ctx.sampleRate*10)finishRecording();}};recordBus.connect(tap);tap.connect(ctx.destination);
+setInterval(()=>{if(wet)wet.gain.setTargetAtTime(params.reverb*.55,ctx.currentTime,.05)},120)}if(ctx.state==="suspended")ctx.resume();return ctx}
+$("audioBtn").onclick=()=>{audio();$("audioBtn").textContent="Sonido activado"};
+function midiHz(n){return 440*Math.pow(2,(n-69)/12)}
+function harmonicColor(h,f,v1,v2,morph){let fs=formants[v1].map((x,i)=>x*(1-morph)+formants[v2][i]*morph),res=0;for(let i=0;i<3;i++){let bw=[180,260,420][i],z=(f-fs[i]*params.formant)/bw;res+=Math.exp(-.5*z*z)}return .16+.84*Math.min(1,res)}
+function noteOn(note,vel=100){audio();if(voices.has(note))noteOff(note);let start=ctx.currentTime,base=midiHz(note+params.octave*12),gain=ctx.createGain();gain.gain.setValueAtTime(0,start);gain.gain.linearRampToValueAtTime(params.volume*vel/127, start+params.attack);gain.gain.linearRampToValueAtTime(params.volume*vel/127*(1-(1-params.sustain)*.0),start+params.attack+params.decay);gain.connect(master);
+let panner=ctx.createStereoPanner();panner.pan.value=Math.max(-1,Math.min(1,((note%7)-3)/3*params.stereo));panner.connect(gain);
+let nodes=[],count=Math.max(1,Math.min(4,Math.round(params.layers))),harm=timbres[selected][1],morph=Math.min(1,params.morph);
+for(let layer=0;layer<count;layer++){let det=(layer-(count-1)/2)*params.detune;for(let h=1;h<=7;h++){let coeff=params.wave===1?1/h:params.wave===2?(h%2?1/h:0):harm[h-1];if(!coeff)continue;let osc=ctx.createOscillator(),g=ctx.createGain(),filter=ctx.createBiquadFilter();osc.type="sine";osc.frequency.value=base*h*(1+det*.0008);filter.type="peaking";let center=formants[params.vowel][Math.min(2,h%3)]*(1-morph)+formants[params.vowelTo][Math.min(2,h%3)]*morph;filter.frequency.value=Math.max(80,center);filter.Q.value=1.1;filter.gain.value=4*harmonicColor(h,base*h,params.vowel,params.vowelTo,morph);g.gain.value=coeff/Math.sqrt(count)*.18;osc.connect(filter);filter.connect(g);g.connect(panner);osc.start(start);nodes.push(osc,g,filter)}}
+let lfo=ctx.createOscillator(),lg=ctx.createGain();lfo.frequency.value=2+params.vibrate*6;lg.gain.value=base*params.vibrato*.035;lfo.connect(lg);nodes.filter(n=>n instanceof OscillatorNode).forEach(o=>lg.connect(o.frequency));lfo.start(start);nodes.push(lfo,lg);
+let breath=ctx.createOscillator(),bg=ctx.createGain();breath.type="sawtooth";breath.frequency.value=1731+note*13;bg.gain.value=params.breath*.004;breath.connect(bg);bg.connect(panner);breath.start(start);nodes.push(breath,bg);
+voices.set(note,{gain,nodes,panner,start,base});}
+function noteOff(note){let v=voices.get(note);if(!v||!ctx)return;let t=ctx.currentTime;v.gain.gain.cancelScheduledValues(t);v.gain.gain.setTargetAtTime(0,t,Math.max(.01,params.release/4));setTimeout(()=>{v.nodes.forEach(n=>{try{if(n.stop)n.stop()}catch(e){}try{n.disconnect()}catch(e){}});try{v.gain.disconnect()}catch(e){}voices.delete(note)},Math.max(100,params.release*1000+100))}
+function stopAllSound(){
+  held.clear();
+  document.querySelectorAll('.key.down').forEach(k=>k.classList.remove('down'));
+  for(const [note,v] of voices){
+    try{v.nodes.forEach(n=>{try{n.stop()}catch(e){}try{n.disconnect()}catch(e){}})}catch(e){}
+    try{v.gain.disconnect()}catch(e){}
+  }
+  voices.clear();
+  if(ctx && ctx.state==='running') ctx.suspend();
+  const b=$('panicBtn');b.textContent='SONIDO PARADO';
+  setTimeout(()=>b.textContent='■ PARAR SONIDO',1200);
+}
+$('panicBtn').onclick=stopAllSound;
+window.addEventListener('blur',stopAllSound);
+const white=[0,2,4,5,7,9,11],names=["C","D","E","F","G","A","B"];
+for(let n=48;n<=72;n++){let key=document.createElement("button"),pc=n%12,black=[1,3,6,8,10].includes(pc);key.className="key"+(black?" black":"");key.textContent=names[pc]||"";key.onpointerdown=e=>{e.preventDefault();key.classList.add("down");noteOn(n)};key.onpointerup=key.onpointerleave=()=>{key.classList.remove("down");noteOff(n)};$("keyboard").append(key)}
+const map={a:60,w:61,s:62,e:63,d:64,f:65,t:66,g:67,y:68,h:69,u:70,j:71,k:72},held=new Set();
+document.addEventListener("keydown",e=>{let n=map[e.key.toLowerCase()];if(n&&!e.repeat&&!held.has(n)){held.add(n);noteOn(n)}});document.addEventListener("keyup",e=>{let n=map[e.key.toLowerCase()];if(n){held.delete(n);noteOff(n)}});
+if(navigator.requestMIDIAccess)navigator.requestMIDIAccess().then(m=>{midiReady=true;for(const input of m.inputs.values())input.onmidimessage=e=>{let [s,n,v]=e.data,cmd=s&240;if(cmd===144&&v)noteOn(n,v);if(cmd===128||(cmd===144&&!v))noteOff(n)}}).catch(()=>{});
+</script>
+</body></html>
